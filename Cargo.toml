@@ -1,8 +1,5 @@
 [workspace]
-members = [
-   "microBioRust",
-   "heatmap",
-   "seqmetrics"]
+members = ["microBioRust", "heatmap", "seqmetrics", "phylogeny"]
 resolver = "2"
 
 [profile.dev]
@@ -10,4 +7,3 @@ opt-level = 0
 
 [profile.release]
 opt-level = 3
-

@@ -1,0 +1,24 @@
+[package]
+name = "microBioRust-phylogeny"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+keywords = ["bioinformatics", "micro", "bio", "genomics", "sequence-analysis"]
+description = "Microbiology friendly bioinformatics Rust functions"
+categories = [
+  "science::bioinformatics::sequence-analysis",
+  "science::bioinformatics::genomics",
+  "science::bioinformatics",
+  "science",
+  "data-structures",
+]
+readme = "README.md"
+
+[lib]
+name = "microbiorust_phylogeny"
+
+[dependencies]
+
+
+[lints.rust]
+unsafe_code = "forbid"
