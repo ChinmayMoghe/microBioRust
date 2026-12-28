@@ -6,6 +6,7 @@ use std::io::{BufRead, Error, ErrorKind};
 pub struct TreeReader<R: BufRead> {
     reader: R,
     scratch: Vec<u8>, // emit a tree as Vec<u8>
+    errored: bool,
 }
 
 impl<R: BufRead> TreeReader<R> {
@@ -13,6 +14,7 @@ impl<R: BufRead> TreeReader<R> {
         Self {
             reader,
             scratch: vec![],
+            errored: false,
         }
     }
 }
@@ -21,6 +23,10 @@ impl<R: BufRead> Iterator for TreeReader<R> {
     type Item = std::io::Result<Vec<u8>>;
 
     fn next(&mut self) -> Option<Self::Item> {
+        // strictly to avoid any further reading after encountering an Err
+        if self.errored {
+            return None;
+        }
         let mut in_comment = false; // this is to track if we are within a comment ([])
         let mut in_quotes = false; // this is to track if we are within quotes ('')
 
@@ -28,7 +34,11 @@ impl<R: BufRead> Iterator for TreeReader<R> {
             let buffer = match self.reader.fill_buf() {
                 Ok(buf) => buf,
                 Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-                Err(e) => return Some(Err(e)),
+                Err(e) => {
+                    self.scratch.clear();
+                    self.errored = true;
+                    return Some(Err(e));
+                }
             };
             let mut consumed_amt = 0;
             let mut flush = false;
@@ -40,6 +50,7 @@ impl<R: BufRead> Iterator for TreeReader<R> {
 
             if buffer.is_empty() && !self.scratch.is_empty() {
                 self.scratch.clear();
+                self.errored = true;
                 return Some(Err(Error::new(
                     ErrorKind::InvalidData,
                     "Unterminated or incomplete newick tree present in the file".to_string(),
