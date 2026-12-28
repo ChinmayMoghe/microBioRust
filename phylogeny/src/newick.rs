@@ -1,2 +1,3 @@
-mod parser;
-mod tree_reader;
+mod lexer;
+pub mod parser;
+pub(crate) mod tree_reader;
